@@ -143,14 +143,20 @@ export class SvyGMaps extends ServoyBaseComponent<HTMLDivElement> {
 
                     if (this.useGoogleMapDirections() == true) {
                         this.mapMarkers = new Map()
-                        const directionsService = new google.maps.DirectionsService;
-                        if (this.directionsDisplay) {
-                            this.directionsDisplay.setMap(null);
-                        }
-                        this.directionsDisplay = new google.maps.DirectionsRenderer;
+                        // same guard as createMapAtPoint: a route needs at least 2 resolved locations
+                        const routeLocations = location.filter((loc: any) => loc != null) as Array<google.maps.LatLng>;
+                        if (routeLocations.length > 1) {
+                            const directionsService = new google.maps.DirectionsService;
+                            if (this.directionsDisplay) {
+                                this.directionsDisplay.setMap(null);
+                            }
+                            this.directionsDisplay = new google.maps.DirectionsRenderer;
 
-                        this.directionsDisplay.setMap(this.map);
-                        this.calculateAndDisplayRoute(directionsService, location as Array<google.maps.LatLng>);
+                            this.directionsDisplay.setMap(this.map);
+                            this.calculateAndDisplayRoute(directionsService, routeLocations);
+                        } else {
+                            this.log.error('Google maps directions needs a minimum of 2 locations')
+                        }
                     } else {
                         const markers = location.map((loc: any, i: number) => {
                             return this.mapMarkers.get(this.markers()[i].markerId) || this.createMarker(loc, i);
